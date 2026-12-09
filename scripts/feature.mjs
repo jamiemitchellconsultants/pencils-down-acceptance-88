@@ -433,7 +433,7 @@ function recordMerge(opts, { gh, out }) {
 
 // Re-runs the open landing pull request's feature-gate check, so it reflects a recorded merge or a
 // pushback at once (B27, Q4). The project workflow calls it with --branch after a merge into a
-// project branch, and with --issue when a sub-issue is reopened or labelled pushback.
+// project branch, and with --issue when a sub-issue is reopened or gains or loses the pushback label.
 function refreshLanding(opts, { gh, out }) {
   let base;
   if (opts.branch !== undefined) {

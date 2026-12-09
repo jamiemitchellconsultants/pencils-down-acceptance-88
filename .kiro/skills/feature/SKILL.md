@@ -71,7 +71,7 @@ Only when the feature owner asks; nothing syncs on its own or on a schedule, and
 
 A project feature reaches the default branch through one landing pull request, once its user phase is done. It may be opened at any time; its feature-gate check decides when it can merge.
 
-1. Run `node scripts/feature.mjs status --feature <n>`. It names the project branch, and says whether a landing pull request is already open; if one is, show it and stop.
+1. Run `node scripts/feature.mjs status --feature <n>`. It names the project branch, and says whether a landing pull request is already open; if one is, keep its fingerprint current as below, show it and stop.
 2. Check whether the repository allows merge commits: `gh api 'repos/{owner}/{repo}' --jq .allow_merge_commit`. If it prints `false`, warn the user that a squash or rebase landing drops the branch's commits, and with them the merge commits its decision history cites, and suggest allowing merge commits in the repository's settings. Carry on either way.
 3. Run `git fetch origin`, then compute the fingerprint as AGENTS.md describes, with the project branch as `HEAD` and the default branch as `<base>`: `git merge-base origin/<default> origin/project/<slug>`, then hash `git diff` from that merge base to `origin/project/<slug>`.
 4. Write the body to a scratch file. It starts with `Closes #<n>`, asks the reviewer to land it with a merge commit, and ends with the AI-Fingerprint footer. It carries no Narrative sections, because each phase's decisions are already recorded.
@@ -84,13 +84,18 @@ A project feature reaches the default branch through one landing pull request, o
 
 6. Stop. Never merge it. Tell the user its number, and that its feature-gate check fails while any phase is unfinished or in pushback, or while anything merged into the project branch after acceptance.
 
+**Keep the fingerprint current.** Every merge into the project branch changes the landing pull request's diff, so its AI-Fingerprint footer goes stale and the ai-fingerprint check fails. Do this whenever the user asks to land a feature whose landing pull request is already open, and before it is merged:
+
+1. Run `git fetch origin`, then compute the fingerprint as in step 3: `git merge-base origin/<default> origin/project/<slug>`, then hash `git diff` from that merge base to `origin/project/<slug>`.
+2. Replace the footer's hash in the body, and update it with `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<landing>' -F "body=@$body_file"`.
+
 ## Reopening acceptance
 
 When a pull request other than a sync or a narrative proposal merges into a project branch after acceptance, the landing check names it. To accept again:
 
 1. Fill in `templates/pushback.md`, saying which merges acceptance did not see. Write it to a scratch file.
 2. Run `node scripts/feature.mjs pushback --feature <n> --from user --to user --body-file <file>`.
-3. This is a checkpoint. Stop, suggest a break, and say that the next step is feature-user in amendment mode. Its amendment pull request into the project branch is the new acceptance.
+3. This is a checkpoint. Stop, suggest a break, and say that the next step is feature-user in amendment mode. Its amendment pull request into the project branch is the new acceptance. Once it has merged, recompute the landing pull request's fingerprint, as [Landing a project feature](#landing-a-project-feature) describes.
 
 ## Promoting a lite feature to full mode
 
