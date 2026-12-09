@@ -9,4 +9,4 @@ sources: [01-vision.md, 02-behaviours.md, 03-architecture.md]
 
 Test artefact for the integration-branches acceptance run.
 
-Accepted on project/alpha at f9eda86e7b72bbe90433ca006391641f0a678ae4.
+Accepted again (first).
