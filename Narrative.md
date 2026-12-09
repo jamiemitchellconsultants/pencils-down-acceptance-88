@@ -9,6 +9,7 @@ This document records what was asked, what was decided, why, and what followed.
 | # | Date | Title | Kind | Decision summary |
 |---|---|---|---|---|
 | [1](#entry-alpha-po) | 2026-12-09 | alpha: po | product | Record the test decision. |
+| [2](#entry-alpha-user) | 2026-12-09 | alpha: user | product | Record the test decision. |
 
 ---
 
@@ -32,3 +33,26 @@ None beyond the test repository.
 
 
 AI-Fingerprint: sha256:3215eba0e4f9
+
+---
+
+<a id="entry-alpha-user"></a>
+
+## Entry 2 — 2026-12-09 — alpha: user
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+Acceptance test phase.
+
+## Decision
+
+Record the test decision.
+
+## Consequences
+
+None beyond the test repository.
+
+
+AI-Fingerprint: sha256:14dc0fd341c2
