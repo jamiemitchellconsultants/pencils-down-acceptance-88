@@ -25,6 +25,9 @@ export function runGh(args, exec = execFileSync) {
 }
 
 const REPO = "repos/{owner}/{repo}";
+const RERUN_PAUSE_MS = 10_000;
+const RERUN_LIMIT_MS = 300_000;
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const labelNames = (labels) => (labels ?? []).map((l) => (typeof l === "string" ? l : l.name));
 const lower = (value) => String(value).toLowerCase();
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -48,7 +51,7 @@ export function closesIssue(body, issueNumber, issueHtmlUrl) {
  * @param {Function} [runner] - Runs gh with an argument list and returns stdout; defaults to {@link runGh}.
  * @returns {object} The adapter's operations on issues, sub-issues and pull requests.
  */
-export function makeGh(runner = runGh) {
+export function makeGh(runner = runGh, { pause = sleep } = {}) {
   const json = (args) => JSON.parse(runner(["api", ...args]));
   const list = (path) => json([path, "--paginate", "--slurp"]).flat();
   const fields = (name, values) => values.flatMap((v) => ["-f", `${name}=${v}`]);
@@ -159,11 +162,25 @@ export function makeGh(runner = runGh) {
     },
 
     // Re-runs the newest feature-gate run for a commit, and returns its id, or null when there is none.
+    // GitHub refuses to re-run a run that is still going, and a run that started before the event
+    // may have read the old state, so it waits for that run to finish and then re-runs it.
     rerunGate(headSha) {
-      const runs = json([`${REPO}/actions/workflows/feature-gate.yml/runs?head_sha=${headSha}&per_page=1`]).workflow_runs ?? [];
-      if (runs.length === 0) return null;
-      runner(["api", "-X", "POST", `${REPO}/actions/runs/${runs[0].id}/rerun`]);
-      return runs[0].id;
+      let run;
+      for (let waited = 0; ; waited += RERUN_PAUSE_MS) {
+        [run] = json([`${REPO}/actions/workflows/feature-gate.yml/runs?head_sha=${headSha}&per_page=1`]).workflow_runs ?? [];
+        if (!run) return null;
+        if (run.status === "completed") {
+          try {
+            runner(["api", "-X", "POST", `${REPO}/actions/runs/${run.id}/rerun`]);
+            return run.id;
+          } catch (error) {
+            if (!/already running/i.test(error.message)) throw error;
+          }
+        }
+        if (waited >= RERUN_LIMIT_MS) break;
+        pause(RERUN_PAUSE_MS);
+      }
+      throw new Error(`feature-gate run ${run.id} is still ${run.status} after ${RERUN_LIMIT_MS / 60_000} minutes; re-run it from the Actions tab once it finishes`);
     },
 
     commentBodies(number) {

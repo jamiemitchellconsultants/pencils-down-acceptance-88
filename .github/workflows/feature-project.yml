@@ -4,7 +4,8 @@
 # never pull_request_target: a pull request from a fork gets a read-only token, so its merge is not
 # recorded here, and node scripts/feature.mjs status gives the record-merge command for it.
 # The refresh job re-runs the open landing pull request's feature-gate check after such a merge,
-# whatever record did, and when a sub-issue is reopened or labelled pushback (0007).
+# whatever record did, and when a sub-issue is reopened or gains or loses the pushback label (0007).
+# record needs pull-requests: write only to comment on a pull request whose references it ignored.
 
 name: feature-project
 
@@ -12,7 +13,7 @@ on:
   pull_request:
     types: [closed]
   issues:
-    types: [reopened, labeled]
+    types: [reopened, labeled, unlabeled]
 
 permissions: {}
 
@@ -23,7 +24,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-      pull-requests: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
