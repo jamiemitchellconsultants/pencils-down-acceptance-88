@@ -8,7 +8,27 @@ This document records what was asked, what was decided, why, and what followed.
 
 | # | Date | Title | Kind | Decision summary |
 |---|---|---|---|---|
-
+| [1](#entry-alpha-po) | 2026-12-09 | alpha: po | product | Record the test decision. |
 
 ---
 
+<a id="entry-alpha-po"></a>
+
+## Entry 1 — 2026-12-09 — alpha: po
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+Acceptance test phase.
+
+## Decision
+
+Record the test decision.
+
+## Consequences
+
+None beyond the test repository.
+
+
+AI-Fingerprint: sha256:3215eba0e4f9
