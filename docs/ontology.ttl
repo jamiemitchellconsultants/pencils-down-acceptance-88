@@ -1,0 +1,12 @@
+@prefix : <https://ontology.example/pencils-down-acceptance-88#> .
+@prefix kit: <https://ontology-kit.dev/schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+: kit:projectName "Pencils Down acceptance 88" .
+
+:AcceptanceNote a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "AcceptanceNote" ;
+    rdfs:comment "A short text file that a test feature adds, so each phase has something to merge. This repository exists only to accept pencils-down feature #88; it has no other domain." ;
+    kit:hasProperty "path" .

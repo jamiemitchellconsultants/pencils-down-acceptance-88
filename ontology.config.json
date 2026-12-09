@@ -1,0 +1,23 @@
+{
+  "ontologyPath": "docs/ontology.md",
+  "namespaceUri": "https://ontology.example/pencils-down-acceptance-88#",
+  "sections": {
+    "required": [
+      "Entities"
+    ],
+    "optional": [
+      "External Systems",
+      "Subsystems",
+      "Aggregate Roots",
+      "Value Objects",
+      "Domain Events",
+      "Use Cases"
+    ]
+  },
+  "allowlist": [],
+  "bannedAliases": [],
+  "ignorePaths": [],
+  "semanticReview": {
+    "enabled": false
+  }
+}
