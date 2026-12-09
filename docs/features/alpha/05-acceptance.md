@@ -9,4 +9,4 @@ sources: [01-vision.md, 02-behaviours.md, 03-architecture.md]
 
 Test artefact for the integration-branches acceptance run.
 
-Accepted again (first).
+Accepted again (second).
